@@ -1,27 +1,14 @@
-# Fauzan Alfi (Astro + GitHub Pages)
+# Fauzan Alfi
 
-Personal **blog-first** site for writing on BIM, XR, and spatial workflows. Research, teaching, and CV live under Work / About.
+Personal blog-first site built with [Chronicle](https://github.com/vanvanhasnophi/chronicle) and deployed to GitHub Pages.
 
-## Stack
-
-- [Astro](https://astro.build) static site
-- Content Collections for posts and projects
-- Decap CMS at `/admin/`
-- GitHub Actions → GitHub Pages
-
-## Local development
+## Commands
 
 ```bash
 npm install
-npm run dev
-```
-
-Open `http://localhost:4321`.
-
-Build:
-
-```bash
-npm run build
+npm run dev        # Astro → http://localhost:4321
+npm run dev:cms    # Chronicle CMS → http://localhost:5173
+npm run build      # static site → dist/
 npm run preview
 ```
 
@@ -29,34 +16,14 @@ npm run preview
 
 | Path | Purpose |
 |---|---|
-| `src/content/posts/` | Blog posts |
-| `src/content/projects/` | Research / work case studies |
-| `src/data/` | Site settings, about, CV, publications, teaching |
-| `public/uploads/` | Images and media |
-
-## CMS
-
-Open `/admin/` after deploy (or with Decap local backend).
-
-OAuth proxy is configured in `public/admin/config.yml` (`backend.base_url`).
+| `data/site.yml` | Site name, homepage mode, appearance, footer |
+| `data/profile.yml` | Author profile |
+| `data/posts/` | Blog posts and research write-ups |
+| `data/pages/` | About, Now, Work, CV |
+| `data/plugins/` | Search, collections, and other plugins |
 
 ## Deploy
 
-Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
+GitHub Actions workflow in `.github/workflows/deploy.yml` builds with Chronicle and publishes `dist/` to GitHub Pages.
 
-After the first green run on `main`, set the repository Pages source to **GitHub Actions**:
-
-GitHub → Settings → Pages → Build and deployment → Source: GitHub Actions
-
-A scheduled workflow (`.github/workflows/scheduled-publish.yml`) retriggers the deploy hourly so dated posts can publish without a manual push.
-
-## Routes
-
-- `/` — home feed
-- `/blog/` — archive
-- `/posts/:slug/` — post
-- `/work/` — projects, publications, teaching
-- `/work/:slug/` — project detail
-- `/about/`, `/now/`, `/cv/`, `/search/`
-
-Legacy `/research/*`, `/categories/`, `/tags/`, and `/professional-projects/` redirect into the new IA.
+After the first green run on `main`, set **Settings → Pages → Source** to **GitHub Actions**.

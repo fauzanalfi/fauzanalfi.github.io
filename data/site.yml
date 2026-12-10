@@ -1,0 +1,73 @@
+# Chronicle site configuration
+
+contentModel: 1
+
+homepage:
+  siteName: Fauzan Alfi
+  siteDescription: Writing on BIM, XR design, and the workflows that connect physical infrastructure to spatial computing.
+  icpNumber: ""
+  homepageMode: cards
+  cardFlowMaxWidth: 1200
+  cardColumns: []
+  recentUpdates:
+    aggregateDays: 7
+    staleDays: 30
+  footer:
+    links:
+      - label: GitHub
+        target: external
+        value: https://github.com/fauzanalfi
+        newTab: true
+      - label: Email
+        target: external
+        value: mailto:hi@fauzan.id
+        newTab: false
+      - label: About
+        target: page
+        value: about
+      - label: Now
+        target: page
+        value: now
+      - label: Work
+        target: page
+        value: work
+  singleColumnHomepage: true
+  cardVisibility:
+    author: true
+    taxonomy: true
+    activity: true
+appearance:
+  theme: follow
+  accent: "#0f766e"
+  font: sans
+  locale: en
+  defaultPerformanceMode: auto
+  fontSources:
+    sans:
+      family: ""
+      url: ""
+    serif:
+      family: ""
+      url: ""
+    mono:
+      family: ""
+      url: ""
+  useAvatarAsIcon: false
+  brandingIcons: {}
+rss: true
+analytics:
+  enabled: false
+  backend: ""
+  gaMeasurementId: ""
+  cloudflareToken: ""
+  umamiServerUrl: ""
+  umamiWebsiteId: ""
+  plausibleServerUrl: ""
+  plausibleDomain: ""
+  baiduId: ""
+post:
+  meta:
+    metaUpdated: true
+    metaStats: true
+    metaAiBadge: false
+    showTags: true
