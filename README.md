@@ -9,6 +9,14 @@ Personal blog-first site using the [Chronicle](https://github.com/vanvanhasnophi
 - Production build: `npm run build` → `dist/`
 - After first deploy on `main`, set **Settings → Pages → Source** to **GitHub Actions**.
 
+## Custom domain
+
+Live site: **https://fauzan.ai.id**
+
+1. At the registrar, add a **CNAME**: host `fauzan` → `fauzanalfi.github.io` (under `ai.id`).
+2. In [Pages settings](https://github.com/fauzanalfi/fauzanalfi.github.io/settings/pages), set Custom domain to `fauzan.ai.id`, wait for DNS check, then enable **Enforce HTTPS**.
+3. Each deploy writes `fauzan.ai.id` into `dist/CNAME` so the domain sticks on every Actions publish.
+
 ## Comments (Waline)
 
 Interactive comments on every post via Waline, with a multi-layer anti-spam stack:
