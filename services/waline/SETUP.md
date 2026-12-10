@@ -48,7 +48,7 @@ Tables `wl_comment`, `wl_counter`, and `wl_users` are already created.
 | `SITE_NAME` | `Fauzan Alfi` |
 | `SITE_URL` | `https://fauzan.ai.id` |
 | `SECURE_DOMAINS` | `fauzan.ai.id,fauzanalfi.github.io,<your-vercel-host>` (no `https://`) |
-| `AUTHOR_EMAIL` | `hi@fauzan.id` |
+| `AUTHOR_EMAIL` | `fauzan.alfi@gmail.com` |
 
 ### Anti-spam
 
@@ -101,7 +101,7 @@ Until both fields are set, posts show “Comment submission is not configured.�
 ## 6. Admin account
 
 1. Visit `https://<waline-host>/ui/register`.
-2. Register with `AUTHOR_EMAIL` (`hi@fauzan.id`) — first user becomes admin.
+2. Register with `AUTHOR_EMAIL` (`fauzan.alfi@gmail.com`) — first user becomes admin.
 3. In `/ui`, moderate pending comments.
 4. Disable **public registration** in admin settings so bots cannot create accounts.
 
