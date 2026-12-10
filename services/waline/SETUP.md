@@ -9,7 +9,7 @@ Interactive comments need three pieces: a **Vercel** Waline API, **Neon** Postgr
 3. [ ] Create Cloudflare Turnstile widget  
 4. [ ] Redeploy and copy the Waline URL  
 5. [ ] Set `walineServerUrl` + `turnstileSiteKey` in the blog  
-6. [ ] Register the Waline admin and disable public registration  
+6. [ ] Register the Waline admin. Public registration is closed by the server.  
 7. [ ] Test a comment and approve it in `/ui`
 
 ---
@@ -103,7 +103,7 @@ Until both fields are set, posts show “Comment submission is not configured.�
 1. Visit `https://<waline-host>/ui/register`.
 2. Register with `AUTHOR_EMAIL` (`fauzan.alfi@gmail.com`) — first user becomes admin.
 3. In `/ui`, moderate pending comments.
-4. Disable **public registration** in admin settings so bots cannot create accounts.
+4. Public registration is closed by the Waline server: `POST /api/user` and social sign-up return 403, and `/ui/register` redirects to login. The existing admin account can still sign in.
 
 ## 7. Smoke test
 
@@ -122,3 +122,4 @@ Until both fields are set, posts show “Comment submission is not configured.�
 | CORS / forbidden domain | Add host to `SECURE_DOMAINS`, Redeploy |
 | DB errors on Vercel | Check `PG_*` and that SSL is `true` |
 | Comment never public | `COMMENT_AUDIT=true` — approve in `/ui` |
+| New account still created | Redeploy the Waline Vercel project after this server change |
