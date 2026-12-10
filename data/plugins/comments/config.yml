@@ -2,10 +2,8 @@ enabled: true
 comments:
   comments: true
   backend: waline
-  # Fill after deploying services/waline to Vercel (and optional custom domain).
-  walineServerUrl: ""
-  # Public Cloudflare Turnstile site key (secret stays on the Waline server only).
-  turnstileSiteKey: ""
+  walineServerUrl: "https://fauzanalfigithubio-waline.vercel.app"
+  turnstileSiteKey: "0x4AAAAAAGp4cqLpl7NemXvJ"
   attitude: true
   showGeoAddress: true
   imageUploadEnabled: false
