@@ -29,6 +29,8 @@ interface Props {
   locale?: string;
   backend?: string;
   walineServerUrl?: string;
+  /** Public Cloudflare Turnstile site key (empty = captcha off on the form). */
+  turnstileSiteKey?: string;
   /** 3.1.x — show commenter geo address (never the raw IP) when available. */
   showGeoAddress?: boolean;
   /** 3.1.x — image upload: enabled switch + image host config (URL + optional Bearer token). */
@@ -43,11 +45,14 @@ const {
   locale = 'en',
   backend = '',
   walineServerUrl = '',
+  turnstileSiteKey = '',
   showGeoAddress = true,
   imageUploadEnabled = false,
   imageUploadEndpoint = '',
   imageUploadToken = '',
 } = Astro.props as Props;
+
+const walineReady = backend === 'waline' && !!walineServerUrl;
 
 const t = (key: string) => getTranslation(locale as 'en' | 'zh-CN', key);
 
@@ -101,6 +106,8 @@ const clientI18n = {
   imageUploadError: t('comment.imageUploadError'),
   submitted: t('comment.submitted'),
   submitError: t('comment.submitError'),
+  captchaRequired: t('comment.captchaRequired'),
+  captchaFailed: t('comment.captchaFailed'),
 };
 ---
 
@@ -112,6 +119,7 @@ const clientI18n = {
   data-post-id={postId || ''}
   data-comment-backend={backend}
   data-waline-server-url={walineServerUrl}
+  data-turnstile-site-key={turnstileSiteKey}
   data-show-geo={showGeoAddress ? 'true' : 'false'}
   data-locale={locale}
   data-image-upload={imageUploadEnabled ? 'true' : 'false'}
@@ -120,7 +128,7 @@ const clientI18n = {
 >
   <script type="application/json" data-role="comment-i18n" set:html={JSON.stringify(clientI18n)}></script>
 
-  {backend === 'waline' ? (
+  {walineReady ? (
   <form class="cs-form" data-role="comment-form">
     <div class="cs-form-row">
       <input class="cs-form-input" data-role="author" type="text" placeholder={t('comment.namePlaceholder')} autocomplete="name" required />
@@ -130,6 +138,10 @@ const clientI18n = {
     <textarea class="cs-form-textarea" data-role="content" placeholder={t('comment.contentPlaceholder')} required></textarea>
 
     <div class="cs-attachments" data-role="attachments" hidden></div>
+
+    {turnstileSiteKey ? (
+      <div class="cs-turnstile" data-role="turnstile" aria-label="Anti-spam verification"></div>
+    ) : null}
 
     <div class="cs-form-footer">
       <div class="cs-reply-indicator" data-role="reply-indicator" hidden>
@@ -147,6 +159,7 @@ const clientI18n = {
       </div>
     </div>
 
+    <p class="cs-form-hint">{t('comment.reviewNote')}</p>
     <div class="cs-form-preview" data-role="preview" hidden></div>
     <div class="cs-form-note" data-role="form-note" hidden></div>
 
@@ -154,6 +167,10 @@ const clientI18n = {
     <input type="hidden" data-role="root" />
     <input type="file" data-role="image-input" accept="image/*" hidden />
   </form>
+  ) : backend === 'waline' ? (
+    <div class="cs-form-placeholder">
+      <p>{t('comment.notConfigured')}</p>
+    </div>
   ) : (
     !backend && (
       <div class="cs-form-placeholder">
@@ -170,7 +187,7 @@ const clientI18n = {
 
   <!-- Comment list -->
   <div class="cs-list">
-    {backend === 'waline' ? (
+    {walineReady ? (
       /* Waline: SSR renders the loading placeholder (same as hydrateWaline's
          first paint) so the list area has a stable height from the start —
          rendering .cs-empty here then swapping to .cs-loading → comments on

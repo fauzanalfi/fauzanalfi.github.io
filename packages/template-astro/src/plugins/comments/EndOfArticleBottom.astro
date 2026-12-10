@@ -13,6 +13,7 @@ interface Props {
   commentsEnabled?: boolean;
   backend?: string;
   walineServerUrl?: string;
+  turnstileSiteKey?: string;
   showGeoAddress?: boolean;
   imageUploadEnabled?: boolean;
   imageUploadEndpoint?: string;
@@ -25,6 +26,7 @@ const {
   commentsEnabled = true,
   backend = '',
   walineServerUrl = '',
+  turnstileSiteKey = '',
   showGeoAddress = true,
   imageUploadEnabled = false,
   imageUploadEndpoint = '',
@@ -33,7 +35,7 @@ const {
 ---
 
 {/* 容器（.end-of-article）由主板统一渲染——本组件只输出置底内容块 */}
-{commentsEnabled && (
+{commentsEnabled && walineServerUrl && (
   <AttitudeButtons postId={postId} walineServerUrl={walineServerUrl} locale={locale} />
 )}
 {commentsEnabled && (
@@ -42,6 +44,7 @@ const {
     locale={locale}
     backend={backend}
     walineServerUrl={walineServerUrl}
+    turnstileSiteKey={turnstileSiteKey}
     showGeoAddress={showGeoAddress}
     imageUploadEnabled={imageUploadEnabled}
     imageUploadEndpoint={imageUploadEndpoint}

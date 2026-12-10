@@ -17,6 +17,18 @@ Live site: **https://fauzan.ai.id**
 2. In [Pages settings](https://github.com/fauzanalfi/fauzanalfi.github.io/settings/pages), set Custom domain to `fauzan.ai.id`, wait for DNS check, then enable **Enforce HTTPS**.
 3. Each deploy writes `fauzan.ai.id` into `dist/CNAME` so the domain sticks on every Actions publish.
 
+## Comments (Waline)
+
+Interactive comments on every post via Waline, with a multi-layer anti-spam stack:
+
+- Cloudflare Turnstile on the form
+- Akismet on the server
+- Manual audit (`COMMENT_AUDIT=true`) before comments go public
+- IP rate limit (`IPQPS`)
+- `SECURE_DOMAINS` origin lock
+
+Server code lives in [`services/waline/`](services/waline/) — deploy that folder to Vercel (Root Directory = `services/waline`), then set `walineServerUrl` and `turnstileSiteKey` in [`data/plugins/comments/config.yml`](data/plugins/comments/config.yml). Neon Postgres project `chronicle-waline` is already provisioned for storage. Details: [`services/waline/README.md`](services/waline/README.md).
+
 ## Commands
 
 Every script in the root `package.json`, in one place — `npm run` lists the names, this table says what they do. (The demo post *Getting Started* carries only the handful you type daily; this is the reference.)

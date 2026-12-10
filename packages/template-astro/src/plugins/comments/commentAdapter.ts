@@ -284,7 +284,15 @@ function extractWalineError(json: any): string {
 async function submitWalineComment(
   serverUrl: string,
   path: string,
-  data: { author: string; email?: string; website?: string; content: string; parent?: string; rootId?: string },
+  data: {
+    author: string;
+    email?: string;
+    website?: string;
+    content: string;
+    parent?: string;
+    rootId?: string;
+    turnstile?: string;
+  },
 ): Promise<void> {
   const base = normalizeBaseUrl(serverUrl);
   const url = `${base}/api/comment`;
@@ -299,6 +307,7 @@ async function submitWalineComment(
   if (data.website) body.link = data.website;
   if (data.parent) body.pid = data.parent;
   if (data.rootId) body.rid = data.rootId;
+  if (data.turnstile) body.turnstile = data.turnstile;
 
   const res = await fetch(url, {
     method: 'POST',
@@ -324,6 +333,59 @@ async function submitWalineComment(
   }
 }
 
+// ── Cloudflare Turnstile ───────────────────────────────────
+
+type TurnstileApi = {
+  render: (
+    el: HTMLElement,
+    opts: {
+      sitekey: string;
+      theme?: 'auto' | 'light' | 'dark';
+      callback?: (token: string) => void;
+      'expired-callback'?: () => void;
+      'error-callback'?: () => void;
+    },
+  ) => string;
+  reset: (widgetId?: string) => void;
+  getResponse: (widgetId?: string) => string;
+  remove: (widgetId?: string) => void;
+};
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+
+let turnstileLoader: Promise<TurnstileApi> | null = null;
+
+function loadTurnstile(): Promise<TurnstileApi> {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (turnstileLoader) return turnstileLoader;
+  turnstileLoader = new Promise<TurnstileApi>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-chronicle-turnstile]');
+    if (existing) {
+      existing.addEventListener('load', () => {
+        if (window.turnstile) resolve(window.turnstile);
+        else reject(new Error('Turnstile missing after load'));
+      });
+      existing.addEventListener('error', () => reject(new Error('Turnstile script failed')));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.dataset.chronicleTurnstile = '1';
+    script.onload = () => {
+      if (window.turnstile) resolve(window.turnstile);
+      else reject(new Error('Turnstile missing after load'));
+    };
+    script.onerror = () => reject(new Error('Turnstile script failed'));
+    document.head.appendChild(script);
+  });
+  return turnstileLoader;
+}
+
 // ── Form handling ──────────────────────────────────────────
 
 function setupWalineForm(
@@ -331,7 +393,7 @@ function setupWalineForm(
   serverUrl: string,
   path: string,
   i18n: Record<string, string>,
-  onOptimistic: (draft: {
+  onSubmitted: (draft: {
     author: string;
     email?: string;
     website?: string;
@@ -465,6 +527,51 @@ function setupWalineForm(
     renderAttachments();
   });
 
+  const turnstileSiteKey = String(container.dataset.turnstileSiteKey || '').trim();
+  const turnstileHost = form.querySelector<HTMLElement>('[data-role="turnstile"]');
+  let turnstileWidgetId: string | null = null;
+  let turnstileToken = '';
+
+  const resetTurnstile = () => {
+    turnstileToken = '';
+    if (turnstileWidgetId && window.turnstile) {
+      try {
+        window.turnstile.reset(turnstileWidgetId);
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+
+  if (turnstileSiteKey && turnstileHost) {
+    void loadTurnstile()
+      .then((api) => {
+        turnstileWidgetId = api.render(turnstileHost, {
+          sitekey: turnstileSiteKey,
+          theme: 'auto',
+          callback: (token) => {
+            turnstileToken = token;
+          },
+          'expired-callback': () => {
+            turnstileToken = '';
+          },
+          'error-callback': () => {
+            turnstileToken = '';
+          },
+        });
+      })
+      .catch((err) => {
+        console.warn('[comments] Turnstile failed to load:', err);
+      });
+  }
+
+  const showNote = (message: string, isError = false) => {
+    if (!note) return;
+    note.textContent = message;
+    note.classList.toggle('cs-form-note--error', isError);
+    note.hidden = false;
+  };
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!contentInput || !authorInput || !submitBtn) return;
@@ -478,53 +585,38 @@ function setupWalineForm(
     // Email is required: a null `mail` breaks Waline's avatar renderer (Nunjucks trim(null)).
     if (!author || !content || !email) return;
 
+    if (turnstileSiteKey) {
+      const token =
+        turnstileToken ||
+        (turnstileWidgetId && window.turnstile ? window.turnstile.getResponse(turnstileWidgetId) : '');
+      if (!token) {
+        showNote(i18n.captchaRequired || 'Please complete the anti-spam check.', true);
+        return;
+      }
+      turnstileToken = token;
+    }
+
     // Attachments are uploaded to the image host (URL), then appended after the
     // text body as markdown image syntax. (Waline has no separate attachment
     // field; the server renders them as images. Never inline base64.)
     let finalContent = content;
     if (attachments.length > 0 && !imageUpload) {
-      if (note) { note.textContent = i18n.imageDisabled || 'Images are disabled.'; note.hidden = false; }
-      return;
-    }
-    try {
-      const urls = await Promise.all(attachments.map((a) => uploadImage(a.dataUrl)));
-      const attachmentMarkdown = urls
-        .map((u, i) => `![${attachments[i].name.replace(/[\[\]]/g, '')}](${u})`)
-        .join('\n');
-      finalContent = [content, attachmentMarkdown].filter(Boolean).join('\n\n');
-    } catch (err) {
-      if (note) { note.textContent = i18n.imageUploadError || 'Image upload failed.'; note.hidden = false; }
-      submitBtn.disabled = false;
+      showNote(i18n.imageDisabled || 'Images are disabled.', true);
       return;
     }
 
     submitBtn.disabled = true;
     if (note) note.hidden = true;
 
-    // Optimistic UI: show the comment immediately, regardless of the request.
-    onOptimistic({
-      author,
-      email: email || undefined,
-      website: website || undefined,
-      content: finalContent,
-      parent: parent || null,
-      rootId: rootId || null,
-    });
-
-    // Treat the comment as sent: clear the form and confirm immediately. The
-    // network request is fire-and-forget — the optimistic entry stays even if
-    // it fails, and the list is never re-fetched until a hard refresh.
-    form.reset();
-    attachments.length = 0;
-    renderAttachments();
-    setReplyTo(null, null, '');
-    if (note) {
-      note.textContent = i18n.submitted || 'Comment submitted.';
-      note.classList.remove('cs-form-note--error');
-      note.hidden = false;
-    }
-
     try {
+      if (attachments.length > 0) {
+        const urls = await Promise.all(attachments.map((a) => uploadImage(a.dataUrl)));
+        const attachmentMarkdown = urls
+          .map((u, i) => `![${attachments[i].name.replace(/[\[\]]/g, '')}](${u})`)
+          .join('\n');
+        finalContent = [content, attachmentMarkdown].filter(Boolean).join('\n\n');
+      }
+
       await submitWalineComment(serverUrl, path, {
         author,
         email: email || undefined,
@@ -532,9 +624,32 @@ function setupWalineForm(
         content: finalContent,
         parent: parent || undefined,
         rootId: rootId || undefined,
+        turnstile: turnstileToken || undefined,
       });
+
+      // Only paint locally after the server accepts the comment (or queues audit).
+      onSubmitted({
+        author,
+        email: email || undefined,
+        website: website || undefined,
+        content: finalContent,
+        parent: parent || null,
+        rootId: rootId || null,
+      });
+
+      form.reset();
+      attachments.length = 0;
+      renderAttachments();
+      setReplyTo(null, null, '');
+      resetTurnstile();
+      showNote(i18n.submitted || 'Comment submitted, awaiting review.');
     } catch (err) {
-      // Keep the optimistic state; log for debugging only.
+      const detail = err instanceof Error && err.message ? err.message : '';
+      showNote(
+        detail || i18n.submitError || i18n.captchaFailed || 'Submission failed. Please try again.',
+        true,
+      );
+      resetTurnstile();
       console.warn('[comments] submit failed:', err);
     } finally {
       submitBtn.disabled = false;
@@ -629,11 +744,11 @@ async function hydrateWaline(
   };
 
   /**
-   * Optimistic submit: the comment is rendered immediately and is never rolled
-   * back, even when the request fails. The list is not re-fetched afterwards —
-   * the local cache is the source of truth until the next hard refresh.
+   * Local paint after a successful submit. With COMMENT_AUDIT the server may
+   * hold the comment pending — we still show a local preview so the author
+   * gets feedback, and a hard refresh re-syncs from Waline.
    */
-  const addOptimistic = (draft: {
+  const addSubmitted = (draft: {
     author: string;
     email?: string;
     website?: string;
@@ -641,7 +756,7 @@ async function hydrateWaline(
     parent?: string | null;
     rootId?: string | null;
   }) => {
-    const optimistic: CommentData = {
+    const local: CommentData = {
       id: 'local-' + Date.now(),
       author: draft.author,
       email: draft.email,
@@ -651,7 +766,7 @@ async function hydrateWaline(
       parent: draft.parent || null,
       rootId: draft.rootId || undefined,
     };
-    allComments = [optimistic, ...allComments];
+    allComments = [local, ...allComments];
     total += 1;
     remember();
     paint();
@@ -665,7 +780,7 @@ async function hydrateWaline(
     void render(true);
   });
 
-  setupWalineForm(container, serverUrl, path, i18n, addOptimistic);
+  setupWalineForm(container, serverUrl, path, i18n, addSubmitted);
 
   const cached = commentsCache.get(path);
   if (cached) {

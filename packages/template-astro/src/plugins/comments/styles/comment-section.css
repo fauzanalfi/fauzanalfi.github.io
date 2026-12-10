@@ -349,6 +349,17 @@
     color: var(--app-text-pri);
   }
 
+  .cs-turnstile {
+    margin-top: 0.75rem;
+    min-height: 65px;
+  }
+
+  .cs-form-hint {
+    margin: 0.55rem 0 0;
+    font-size: 0.8rem;
+    color: var(--app-text-sec);
+  }
+
   .cs-form-footer {
     display: flex;
     align-items: center;

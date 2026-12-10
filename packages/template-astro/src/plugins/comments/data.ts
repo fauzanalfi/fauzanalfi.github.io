@@ -20,6 +20,7 @@ function getComments(postId: string): ChronicleComment[] {
 const COMMENT_DEFAULTS = {
   backend: '',
   walineServerUrl: '',
+  turnstileSiteKey: '',
   attitude: true,
   showGeoAddress: true,
   imageUploadEnabled: false,

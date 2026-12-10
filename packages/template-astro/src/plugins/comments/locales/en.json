@@ -22,6 +22,8 @@
     "loadMore": "Load more comments",
     "submitted": "Comment submitted, awaiting review.",
     "submitError": "Submission failed. Please try again.",
+    "captchaRequired": "Please complete the anti-spam check.",
+    "captchaFailed": "Anti-spam check failed. Please try again.",
     "reply": "Reply",
     "replyTo": "Reply to",
     "pinned": "Pinned",

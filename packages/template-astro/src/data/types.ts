@@ -138,6 +138,7 @@ export interface LocalPage extends PageMeta {
 export interface CommentConfig {
   backend: '' | 'waline';
   walineServerUrl?: string;
+  turnstileSiteKey?: string;
 }
 
 /** Post page config (3.1.x) — flat top-level groups from site.yml */
@@ -148,7 +149,7 @@ export interface PostPageConfig {
   postCollectionNavEnabled?: boolean;
   postCollectionNav?: { alwaysCollapsed?: boolean };
   postEndOfArticle?: { relatedPosts?: boolean; prevNext?: boolean; prevNextMode?: 'both' | 'next-only'; prevNextScope?: 'global' | 'collection'; prevNextOrder?: 'asc' | 'desc'; authorCard?: boolean; share?: boolean; shareChannels?: string[] };
-  postComments?: { backend?: string; walineServerUrl?: string; attitude?: boolean; showGeoAddress?: boolean; imageUploadEnabled?: boolean; imageUploadEndpoint?: string; imageUploadToken?: string };
+  postComments?: { backend?: string; walineServerUrl?: string; turnstileSiteKey?: string; attitude?: boolean; showGeoAddress?: boolean; imageUploadEnabled?: boolean; imageUploadEndpoint?: string; imageUploadToken?: string };
 }
 
 export interface LocalSettings {
