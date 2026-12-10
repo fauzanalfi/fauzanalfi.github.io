@@ -87,6 +87,7 @@ const commentsCfg = postCfg.postComments || (settings as Record<string, any>).co
 // ── Comment config ────────────────────────────────────
 const commentBackend = String(commentsCfg.backend || '');
 const commentWalineServerUrl = String(commentsCfg.walineServerUrl || '');
+const commentTurnstileSiteKey = String(commentsCfg.turnstileSiteKey || '');
 // ── Comments feature flag ────────────────────────────────
 const commentsEnabled = (settings as Record<string, any>).comments !== false;
 
@@ -463,6 +464,7 @@ const pluginPostCritical = getPluginCritical('post', slotGateCtx);
               commentsEnabled={commentsEnabled}
               backend={commentBackend}
               walineServerUrl={commentWalineServerUrl}
+              turnstileSiteKey={commentTurnstileSiteKey}
               showGeoAddress={showGeoAddress}
               imageUploadEnabled={commentsCfg.imageUploadEnabled === true}
               imageUploadEndpoint={String(commentsCfg.imageUploadEndpoint || '')}

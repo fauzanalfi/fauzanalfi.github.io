@@ -3,6 +3,7 @@ comments:
   comments: true
   backend: ""
   walineServerUrl: ""
+  turnstileSiteKey: ""
   attitude: true
   showGeoAddress: true
   imageUploadEnabled: false

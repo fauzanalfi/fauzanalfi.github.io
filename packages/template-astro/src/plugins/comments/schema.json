@@ -85,11 +85,30 @@
             "zh-CN": "Waline 服务地址"
           }
         },
+        "turnstileSiteKey": {
+          "type": "string",
+          "default": "",
+          "maxLength": 128,
+          "x-widget": "input",
+          "x-order": 3,
+          "x-visible-when": {
+            "field": "backend",
+            "equals": "waline"
+          },
+          "title": {
+            "en": "Cloudflare Turnstile Site Key",
+            "zh-CN": "Cloudflare Turnstile Site Key"
+          },
+          "description": {
+            "en": "Public site key for the comment form captcha. Pair with TURNSTILE_SECRET on the Waline server.",
+            "zh-CN": "评论表单验证码的公开 site key；需与 Waline 服务端 TURNSTILE_SECRET 成对。"
+          }
+        },
         "attitude": {
           "type": "boolean",
           "default": true,
           "x-widget": "toggle",
-          "x-order": 3,
+          "x-order": 4,
           "x-visible-when": {
             "field": "backend",
             "equals": "waline"
@@ -107,7 +126,7 @@
           "type": "boolean",
           "default": true,
           "x-widget": "toggle",
-          "x-order": 4,
+          "x-order": 5,
           "x-visible-when": {
             "field": "backend",
             "equals": "waline"
@@ -124,7 +143,7 @@
         "$waline_admin": {
           "type": "null",
           "x-chronicle-class": "waline-admin-link",
-          "x-order": 5,
+          "x-order": 6,
           "x-visible-when": {
             "field": "backend",
             "equals": "waline"
@@ -142,7 +161,7 @@
           "type": "boolean",
           "default": false,
           "x-widget": "toggle",
-          "x-order": 6,
+          "x-order": 7,
           "title": {
             "en": "Allow Images in Comments",
             "zh-CN": "允许评论带图片"
@@ -156,7 +175,7 @@
           "type": "string",
           "default": "",
           "x-widget": "input",
-          "x-order": 7,
+          "x-order": 8,
           "x-visible-when": {
             "field": "imageUploadEnabled",
             "equals": true
@@ -174,7 +193,7 @@
           "type": "string",
           "default": "",
           "x-widget": "input",
-          "x-order": 8,
+          "x-order": 9,
           "x-visible-when": {
             "field": "imageUploadEnabled",
             "equals": true

@@ -9,6 +9,18 @@ Personal blog-first site using the [Chronicle](https://github.com/vanvanhasnophi
 - Production build: `npm run build` → `dist/`
 - After first deploy on `main`, set **Settings → Pages → Source** to **GitHub Actions**.
 
+## Comments (Waline)
+
+Interactive comments on every post via Waline, with a multi-layer anti-spam stack:
+
+- Cloudflare Turnstile on the form
+- Akismet on the server
+- Manual audit (`COMMENT_AUDIT=true`) before comments go public
+- IP rate limit (`IPQPS`)
+- `SECURE_DOMAINS` origin lock
+
+Server code lives in [`services/waline/`](services/waline/) — deploy that folder to Vercel (Root Directory = `services/waline`), then set `walineServerUrl` and `turnstileSiteKey` in [`data/plugins/comments/config.yml`](data/plugins/comments/config.yml). Neon Postgres project `chronicle-waline` is already provisioned for storage. Details: [`services/waline/README.md`](services/waline/README.md).
+
 ## Commands
 
 Every script in the root `package.json`, in one place — `npm run` lists the names, this table says what they do. (The demo post *Getting Started* carries only the handful you type daily; this is the reference.)
