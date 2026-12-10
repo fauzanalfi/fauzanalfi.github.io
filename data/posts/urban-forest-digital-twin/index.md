@@ -1,4 +1,5 @@
 ---
+author: $site$
 title: Urban Forest Digital Twin and Metaverse Modeling
 date: 2024-01-01
 updatedAt: 2024-12-31

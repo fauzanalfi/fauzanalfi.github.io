@@ -1,4 +1,5 @@
 ---
+author: $site$
 title: Relaunching this site as a blog
 date: 2026-03-10
 status: published

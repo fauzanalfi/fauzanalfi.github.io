@@ -1,4 +1,5 @@
 ---
+author: $site$
 title: Virtual Reality Design Review for Architectural Studios
 date: 2021-01-01
 updatedAt: 2022-12-31

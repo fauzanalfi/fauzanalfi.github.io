@@ -1,4 +1,5 @@
 ---
+author: $site$
 title: Affordable Immersive Heritage Experience
 date: 2022-01-01
 updatedAt: 2022-12-31

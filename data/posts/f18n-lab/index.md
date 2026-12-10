@@ -1,4 +1,5 @@
 ---
+author: $site$
 title: F18N Lab
 date: 2024-01-01
 status: published
