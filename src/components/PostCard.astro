@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { estimateReadTime, formatDate, postPath } from '../utils/posts';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const href = postPath(post.id);
+const minutes = estimateReadTime(post.body);
+---
+
+<a
+  class="post-card"
+  href={href}
+  data-filter-item
+  data-filter-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
+>
+  <div class="post-card__meta">
+    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+    <span>{minutes} min read</span>
+  </div>
+  {
+    post.data.tags.length > 0 && (
+      <div class="chip-row">
+        {post.data.tags.slice(0, 3).map((tag) => (
+          <span class="chip">{tag}</span>
+        ))}
+      </div>
+    )
+  }
+  <h2 class="post-card__title">{post.data.title}</h2>
+  <p class="post-card__summary">{post.data.description}</p>
+</a>

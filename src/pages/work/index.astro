@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../utils/posts';
+import publications from '../../data/publications.json';
+import research from '../../data/research.json';
+import teaching from '../../data/teaching.json';
+
+const projects = await getProjects();
+---
+
+<BaseLayout
+  title="Work"
+  description="Research projects, publications, and teaching focus around BIM, XR, and computational design."
+>
+  <section class="page-hero">
+    <p class="eyebrow">Selected work</p>
+    <h1 class="page-title">Work</h1>
+    <p class="page-summary">{research.overview.summary}</p>
+    <div class="cta-row">
+      <a class="button button--ghost" href="/cv/">Full CV</a>
+      <a class="button button--ghost" href="/blog/">Writing</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="projects">
+    <div class="section__header">
+      <h2 class="section__title" id="projects">Projects</h2>
+    </div>
+    {
+      projects.length > 0 ? (
+        <div class="project-grid">
+          {projects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">Project case studies are being migrated.</p>
+      )
+    }
+  </section>
+
+  <section class="section" aria-labelledby="focus">
+    <h2 class="section__title" id="focus">Research focus</h2>
+    <div class="info-grid">
+      {
+        research.focus_areas.map((item) => (
+          <article class="info-card">
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="publications">
+    <h2 class="section__title" id="publications">Publications</h2>
+    <h3 class="eyebrow">Journal</h3>
+    <ul class="pub-list">
+      {
+        publications.journal.map((item) => (
+          <li>
+            <p>{item.citation}</p>
+            <a href={item.url}>DOI</a>
+          </li>
+        ))
+      }
+    </ul>
+    <h3 class="eyebrow" style="margin-top: 1.5rem;">Conference</h3>
+    <ul class="pub-list">
+      {
+        publications.conference.map((item) => (
+          <li>
+            <p>{item.citation}</p>
+            <a href={item.url}>DOI</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="teaching">
+    <h2 class="section__title" id="teaching">Teaching</h2>
+    <div class="info-grid">
+      {
+        teaching.focus_areas.map((item) => (
+          <article class="info-card">
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

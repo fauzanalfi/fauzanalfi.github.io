@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { projectPath } from '../utils/posts';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const href = projectPath(project.id);
+---
+
+<a class="project-card" href={href}>
+  {
+    project.data.heroImage && (
+      <div class="project-card__media">
+        <img src={project.data.heroImage} alt="" loading="lazy" />
+      </div>
+    )
+  }
+  <div class="chip-row">
+    {project.data.status && <span class="chip">{project.data.status}</span>}
+    {project.data.tags.slice(0, 2).map((tag) => <span class="chip">{tag}</span>)}
+  </div>
+  <h3 class="project-card__title">{project.data.title}</h3>
+  <p class="project-card__summary">{project.data.description}</p>
+</a>

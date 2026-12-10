@@ -1,0 +1,23 @@
+{
+  "title": "Fauzan Alfi",
+  "description": "Writing on BIM, XR design, and the workflows that connect physical infrastructure to spatial computing.",
+  "url": "https://fauzanalfi.github.io",
+  "author": {
+    "name": "Fauzan Alfi",
+    "shortName": "Fauzan",
+    "bio": "BIM Engineer. XR Designer.",
+    "location": "Bandung, Indonesia",
+    "email": "hi@fauzan.id",
+    "github": "fauzanalfi",
+    "linkedin": "fauzanalfi",
+    "instagram": "fauzanalfi",
+    "twitter": "fauzanalfi"
+  },
+  "nav": [
+    { "title": "Home", "url": "/" },
+    { "title": "Blog", "url": "/blog/" },
+    { "title": "Work", "url": "/work/" },
+    { "title": "About", "url": "/about/" },
+    { "title": "Now", "url": "/now/" }
+  ]
+}

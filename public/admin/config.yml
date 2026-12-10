@@ -1,0 +1,188 @@
+local_backend: true
+
+backend:
+  name: github
+  repo: fauzanalfi/fauzanalfi.github.io
+  branch: main
+  base_url: https://netlify-cms-github-oauth-provider-9c65.onrender.com
+  auth_endpoint: auth
+
+publish_mode: editorial_workflow
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: posts
+    label: Posts
+    folder: src/content/posts
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Description, name: description, widget: text }
+      - { label: Publish Date, name: pubDate, widget: datetime }
+      - { label: Updated Date, name: updatedDate, widget: datetime, required: false }
+      - { label: Draft, name: draft, widget: boolean, default: false }
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Tags, name: tags, widget: list, required: false }
+      - { label: Hero Image, name: heroImage, widget: image, required: false }
+      - { label: Body, name: body, widget: markdown }
+
+  - name: projects
+    label: Projects
+    folder: src/content/projects
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Description, name: description, widget: text }
+      - { label: Start Date, name: date, widget: datetime }
+      - { label: End Date, name: dateEnd, widget: datetime, required: false }
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Sort Order, name: sortOrder, widget: number, default: 999 }
+      - { label: Hero Image, name: heroImage, widget: image, required: false }
+      - { label: Status, name: status, widget: string, required: false }
+      - { label: Role, name: role, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, required: false }
+      - { label: Technologies, name: technologies, widget: list, required: false }
+      - { label: Body, name: body, widget: markdown }
+
+  - name: site_data
+    label: Site Data
+    files:
+      - name: site
+        label: Site Settings
+        file: src/data/site.json
+        fields:
+          - { label: Title, name: title, widget: string }
+          - { label: Description, name: description, widget: text }
+          - { label: URL, name: url, widget: string }
+          - label: Author
+            name: author
+            widget: object
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Short Name, name: shortName, widget: string, required: false }
+              - { label: Bio, name: bio, widget: string }
+              - { label: Location, name: location, widget: string, required: false }
+              - { label: Email, name: email, widget: string, required: false }
+              - { label: GitHub, name: github, widget: string, required: false }
+              - { label: LinkedIn, name: linkedin, widget: string, required: false }
+              - { label: Instagram, name: instagram, widget: string, required: false }
+              - { label: Twitter, name: twitter, widget: string, required: false }
+          - label: Navigation
+            name: nav
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: URL, name: url, widget: string }
+      - name: about
+        label: About
+        file: src/data/about.json
+        fields:
+          - label: Profile
+            name: profile
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }
+          - label: Expertise
+            name: expertise
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }
+          - label: Timeline
+            name: timeline
+            widget: list
+            fields:
+              - { label: Period, name: period, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }
+      - name: publications
+        label: Publications
+        file: src/data/publications.json
+        fields:
+          - label: Journal
+            name: journal
+            widget: list
+            fields:
+              - { label: Citation, name: citation, widget: text }
+              - { label: URL, name: url, widget: string }
+          - label: Conference
+            name: conference
+            widget: list
+            fields:
+              - { label: Citation, name: citation, widget: text }
+              - { label: URL, name: url, widget: string }
+      - name: teaching
+        label: Teaching
+        file: src/data/teaching.json
+        fields:
+          - label: Focus Areas
+            name: focus_areas
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }
+          - label: Approach
+            name: approach
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }
+          - label: Formats
+            name: formats
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }
+      - name: cv
+        label: CV
+        file: src/data/cv.json
+        fields:
+          - label: Experience
+            name: experience
+            widget: list
+            fields:
+              - { label: Period, name: period, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Organization, name: organization, widget: string }
+              - { label: Summary, name: summary, widget: text }
+          - label: Education
+            name: education
+            widget: list
+            fields:
+              - { label: Period, name: period, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Organization, name: organization, widget: string }
+              - { label: Summary, name: summary, widget: text }
+          - label: Community
+            name: community
+            widget: list
+            fields:
+              - { label: Period, name: period, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Organization, name: organization, widget: string }
+              - { label: Summary, name: summary, widget: text }
+      - name: research
+        label: Research Overview
+        file: src/data/research.json
+        fields:
+          - label: Overview
+            name: overview
+            widget: object
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }
+          - { label: Keywords, name: keywords, widget: list }
+          - label: Focus Areas
+            name: focus_areas
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Summary, name: summary, widget: text }

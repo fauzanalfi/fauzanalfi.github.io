@@ -1,0 +1,24 @@
+---
+import site from '../data/site.json';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <strong>{site.author.name}</strong>
+      <p style="margin: 0.35rem 0 0;">{site.author.bio} · {site.author.location}</p>
+      <p style="margin: 0.35rem 0 0;">© {year}</p>
+    </div>
+    <div class="footer-links">
+      <a href="/blog/">Blog</a>
+      <a href="/work/">Work</a>
+      <a href="/about/">About</a>
+      <a href="/now/">Now</a>
+      <a href="/rss.xml">RSS</a>
+      <a href={`mailto:${site.author.email}`}>Email</a>
+      <a href={`https://github.com/${site.author.github}`}>GitHub</a>
+    </div>
+  </div>
+</footer>

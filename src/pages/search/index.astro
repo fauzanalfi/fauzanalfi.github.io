@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search writing and research projects.">
+  <section class="page-hero">
+    <p class="eyebrow">Find something</p>
+    <h1 class="page-title">Search</h1>
+    <p class="page-summary">Look across posts and project case studies.</p>
+    <label class="sr-only" for="site-search">Search query</label>
+    <input id="site-search" class="filter-input" type="search" placeholder="Type a keyword" data-search-input />
+  </section>
+
+  <section class="section">
+    <div class="search-results" data-search-results>
+      <p class="empty-state">Start typing to search.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector('[data-search-input]');
+  const results = document.querySelector('[data-search-results]');
+  /** @type {{ title: string; description: string; url: string; type: string; tags: string[] }[]} */
+  let index = [];
+
+  async function loadIndex() {
+    const response = await fetch('/search-index.json');
+    index = await response.json();
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('q');
+    if (initial && input instanceof HTMLInputElement) {
+      input.value = initial;
+      render(initial);
+    }
+  }
+
+  function render(query) {
+    if (!(results instanceof HTMLElement)) return;
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      results.innerHTML = '<p class="empty-state">Start typing to search.</p>';
+      return;
+    }
+
+    const matches = index.filter((item) => {
+      const haystack = `${item.title} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (matches.length === 0) {
+      results.innerHTML = '<p class="empty-state">No matches.</p>';
+      return;
+    }
+
+    results.innerHTML = matches
+      .map(
+        (item) => `
+        <a class="search-result" href="${item.url}">
+          <span class="search-result__type">${item.type}</span>
+          <strong>${item.title}</strong>
+          <span>${item.description}</span>
+        </a>
+      `,
+      )
+      .join('');
+  }
+
+  input?.addEventListener('input', () => {
+    if (!(input instanceof HTMLInputElement)) return;
+    const value = input.value;
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set('q', value);
+    else url.searchParams.delete('q');
+    history.replaceState({}, '', url);
+    render(value);
+  });
+
+  loadIndex();
+</script>

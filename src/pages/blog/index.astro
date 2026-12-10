@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts } from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+const allTags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+---
+
+<BaseLayout
+  title="Blog"
+  description="Archive of writing on BIM, XR design, workflow systems, and computational research."
+>
+  <section class="page-hero">
+    <p class="eyebrow">Archive</p>
+    <h1 class="page-title">Blog</h1>
+    <p class="page-summary">
+      Chronological notes and reflections. Filter by keyword or skim by tag.
+    </p>
+    <label class="sr-only" for="archive-filter">Filter posts</label>
+    <input
+      id="archive-filter"
+      class="filter-input"
+      type="search"
+      placeholder="Search titles, tags, and summaries"
+      data-filter-input
+    />
+    {
+      allTags.length > 0 && (
+        <div class="chip-row" aria-label="Tags">
+          {allTags.map((tag) => (
+            <span class="chip">{tag}</span>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="section">
+    {
+      posts.length > 0 ? (
+        <div class="post-list" data-filter-list>
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No published posts yet.</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector('[data-filter-input]');
+  const items = [...document.querySelectorAll('[data-filter-item]')];
+
+  input?.addEventListener('input', () => {
+    if (!(input instanceof HTMLInputElement)) return;
+    const query = input.value.trim().toLowerCase();
+    for (const item of items) {
+      if (!(item instanceof HTMLElement)) continue;
+      const haystack = (item.dataset.filterText ?? '').toLowerCase();
+      item.hidden = query.length > 0 && !haystack.includes(query);
+    }
+  });
+</script>

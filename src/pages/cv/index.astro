@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import cv from '../../data/cv.json';
+import site from '../../data/site.json';
+---
+
+<BaseLayout title="CV" description="Curriculum vitae for Fauzan Alfi.">
+  <section class="page-hero">
+    <p class="eyebrow">Curriculum vitae</p>
+    <h1 class="page-title">CV</h1>
+    <p class="page-summary">
+      Experience, education, and community work. For collaboration notes, see
+      <a href="/about/">About</a>
+      or
+      <a href={`mailto:${site.author.email}`}>email me</a>.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="experience">
+    <h2 class="section__title" id="experience">Experience</h2>
+    <div class="info-grid">
+      {
+        cv.experience.map((item) => (
+          <article class="info-card">
+            <p class="eyebrow">{item.period}</p>
+            <h3>{item.title}</h3>
+            <p>
+              <strong>{item.organization}</strong>
+            </p>
+            <p>{item.summary}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="education">
+    <h2 class="section__title" id="education">Education</h2>
+    <div class="info-grid">
+      {
+        cv.education.map((item) => (
+          <article class="info-card">
+            <p class="eyebrow">{item.period}</p>
+            <h3>{item.title}</h3>
+            <p>
+              <strong>{item.organization}</strong>
+            </p>
+            <p>{item.summary}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="community">
+    <h2 class="section__title" id="community">Community</h2>
+    <div class="info-grid">
+      {
+        cv.community.map((item) => (
+          <article class="info-card">
+            <p class="eyebrow">{item.period}</p>
+            <h3>{item.title}</h3>
+            <p>
+              <strong>{item.organization}</strong>
+            </p>
+            <p>{item.summary}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

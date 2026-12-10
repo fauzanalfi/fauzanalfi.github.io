@@ -1,0 +1,89 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import {
+  estimateReadTime,
+  formatDate,
+  getPublishedPosts,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const minutes = estimateReadTime(post.body);
+const posts = await getPublishedPosts();
+const related = posts
+  .filter((candidate) => candidate.id !== post.id)
+  .map((candidate) => ({
+    post: candidate,
+    score: candidate.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+  }))
+  .filter((entry) => entry.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 2)
+  .map((entry) => entry.post);
+
+const fallbackRelated = related.length > 0 ? related : posts.filter((p) => p.id !== post.id).slice(0, 2);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.heroImage}
+>
+  <article class="post-detail">
+    <header class="post-header">
+      <a class="section__link" href="/blog/">← Back to blog</a>
+      {
+        post.data.tags.length > 0 && (
+          <div class="chip-row">
+            {post.data.tags.map((tag) => (
+              <span class="chip">{tag}</span>
+            ))}
+          </div>
+        )
+      }
+      <h1 class="post-header__title">{post.data.title}</h1>
+      <p class="post-header__summary">{post.data.description}</p>
+      <div class="post-meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <span>{minutes} min read</span>
+      </div>
+    </header>
+
+    {
+      post.data.heroImage && (
+        <figure class="post-hero">
+          <img src={post.data.heroImage} alt="" />
+        </figure>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      fallbackRelated.length > 0 && (
+        <section class="section" aria-labelledby="related-writing">
+          <div class="section__header">
+            <h2 class="section__title" id="related-writing">Related writing</h2>
+          </div>
+          <div class="post-list">
+            {fallbackRelated.map((relatedPost) => (
+              <PostCard post={relatedPost} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>

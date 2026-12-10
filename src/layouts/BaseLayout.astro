@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = site.title,
+  description = site.description,
+  image,
+} = Astro.props;
+
+const pageTitle = title === site.title ? site.title : `${title} · ${site.title}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = image ? new URL(image, site.url).href : undefined;
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        if (theme === 'dark') document.documentElement.classList.add('theme-dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="site-frame">
+      <Header />
+      <main class="site-main" id="main-content">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <script>
+      const root = document.documentElement;
+      const toggle = document.querySelector('[data-theme-toggle]');
+      const menuToggle = document.querySelector('[data-menu-toggle]');
+      const mobileNav = document.querySelector('[data-mobile-nav]');
+
+      function syncThemeButton() {
+        if (!(toggle instanceof HTMLButtonElement)) return;
+        const dark = root.classList.contains('theme-dark');
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('theme-dark');
+        localStorage.setItem('theme', root.classList.contains('theme-dark') ? 'dark' : 'light');
+        syncThemeButton();
+      });
+
+      menuToggle?.addEventListener('click', () => {
+        const open = mobileNav?.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', String(Boolean(open)));
+      });
+
+      syncThemeButton();
+    </script>
+  </body>
+</html>
