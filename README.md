@@ -1,183 +1,83 @@
-# Fauzan Blog (Jekyll + Decap CMS)
+# Fauzan Alfi
 
-This repository uses:
-- GitHub Pages-compatible Jekyll plugins
-- local layouts and includes for the editorial redesign shell
-- `academicpages/academicpages.github.io` as a remote base theme while templates are being replaced incrementally
-- Decap CMS (`/admin`) for visual content editing
-- GitHub Pages for deployment
+Personal blog-first site using the [Chronicle](https://github.com/vanvanhasnophi/chronicle) Astro theme, deployed to GitHub Pages.
 
-## Theme
+## Site notes
 
-The site is transitioning from a remote-theme-driven setup to locally owned templates.
+- Content lives in `data/` (posts, pages, profile, plugins).
+- Local CMS: `npm run dev:cms`
+- Production build: `npm run build` → `dist/`
+- After first deploy on `main`, set **Settings → Pages → Source** to **GitHub Actions**.
 
-Current foundation files live in:
+## Commands
 
-- `_layouts/`
-- `_includes/`
-- `assets/css/main.scss`
-- `assets/js/site.js`
+Every script in the root `package.json`, in one place — `npm run` lists the names, this table says what they do. (The demo post *Getting Started* carries only the handful you type daily; this is the reference.)
 
-The remote theme is still configured in `_config.yml` for compatibility while the redesign is rolled out:
+**Setup and development**
 
-```yaml
-remote_theme: academicpages/academicpages.github.io
-```
+| Command | What it does |
+|:--|:--|
+| `npm run init` | Install every workspace package (one-time setup) |
+| `npm run dev` | Alias of `dev:astro` — the blog template with live reload |
+| `npm run dev:cms` | CMS in the browser → http://localhost:5173 |
+| `npm run dev:astro` | Blog template with live reload → http://localhost:4321 |
+| `npm run stop` | Free the dev ports (5173 / 4321) |
+| `npm run typecheck` | Type-check manager / gen / shared |
 
-## Content model
+**Build, preview and demo content**
 
-Current editable content types include:
+| Command | What it does |
+|:--|:--|
+| `npm run build` | Alias of `build:astro` — SSG build → `dist/` |
+| `npm run build:astro` | SSG build → `dist/` — the deployable site |
+| `npm run preview` | Serve the built `dist/` locally |
+| `npm run demo:fetch` | Pull the demo content into the git-ignored `demo/` |
+| `npm run dev:demo` | Dev server rendering `demo/` content |
+| `npm run build:demo` | Build local `demo/` content → `dist-demo/` (run `demo:fetch` first; this command never pulls) |
+| `npm run preview:demo` | Serve `dist-demo/` |
+| `npm run demo:commit` | Commit `demo/` changes onto the `demo` branch (`--push` to publish) |
 
-- `posts`
-- `drafts`
-- `core_pages`
-- `additional pages`
-- `research_projects`
-- `structured_data`
-- site settings and navigation
+**Maintenance and upstream**
 
-Additional rendered page types now present in the site:
+| Command | What it does |
+|:--|:--|
+| `npm run update` | Merge upstream framework changes, keeping `data/` and `.chronicle/` |
+| `npm run update:force-latest` | Same as `npm run update`, but tracks the upstream branch head instead of the latest release tag (development builds) |
+| `npm run update -- --check` | Probe upstream only: shows the reachable tags/branches and exits without fetching or merging |
+| `npm run entities:json` | Regenerate `packages/shared/entities/entities.json` from the entity registry and the contract schemas |
+| `npm run reset:site` | Reset settings YAML to schema defaults |
+| `npm run reset:cms` | Reset `.chronicle/` CMS state |
+| `npm run reset:data` | Delete content: posts, comments, media. Pages and settings stay. |
+| `npm run init:clean` | `reset:site` + `reset:cms` + `reset:data` |
+| `npm run migrate -- <data.tar.gz>` | Import a pre-Aurora `data/` archive (backs up to `data.bak/`) |
+| `npm run migrate:v4 -- --dry-run` | Upgrade `data/` to content model 1: pin the marker and move `__about__` → `pages/about` (dry run; a real run backs the data up first) |
+| `npm run migrate:plugins` | Move legacy plugin config files into `data/plugins/<id>/` (backs up first) |
+| `npm run translation:hash -- <id> [locale]` | Set/refresh a translation's `sourceHash` from the current source body (default `zh-CN`; `--dataDir demo` for demo content) |
+| `npm run assets` | Regenerate brand assets (social card, favicon set, manifest) |
+| `npm run release` | Version bump + changelog + tag (maintainers only) |
 
-- `/search/`
-- `/tags/`
-- `/categories/`
+**Checks**
 
-These pages are stored under `_pages/` and are managed from the dedicated `Core Pages` collection in Decap CMS.
+| Command | What it does |
+|:--|:--|
+| `npm test` | Post indexer unit tests |
+| `npm run check:astro` | Astro type-check (`.astro` files + content collections); also runs in CI |
+| `npm run test:cms` | Browser-mode CMS end-to-end (needs Chrome) |
+| `npm run check:base -- --dir dist --base /repo/` | Every absolute link carries the base path |
+| `npm run check:encoding` | Detect mojibake / broken encoding in sources and content |
+| `npm run check:markdown` | SSG vs CMS markdown renderer parity (43-case corpus) |
+| `npm run check:export` | Export packaging (ZIP layout, renaming, CRC) + print sanitisation |
+| `npm run check:commands` | Fail when a `package.json` script is missing from this table |
+| `npm run verify:isolation` | Collections disabled → no page/layout/index/CSS residue |
+| `npm run verify:isolation:all` | Every optional plugin disabled → no residue |
 
-Additional custom pages can be created under:
+**Content tools**
 
-- `_pages/extras/`
+| Command | What it does |
+|:--|:--|
+| `npm run ai:summaries` | Generate AI summaries for posts (needs `ai-enhance` enabled) |
+| `npm run shots` | Regenerate `demo-desktop.png` / `demo-mobile.png` |
 
-and managed through the `Additional Pages` collection.
+## More
 
-Structured research support now also lives in data files:
-
-- `_data/lab_members.yml`
-- `_data/publications.yml`
-- `_data/research.yml`
-- `_data/about.yml`
-
-## Local development
-
-Prerequisites:
-- Ruby + Bundler
-
-Windows note:
-
-- Ruby 3.1 with DevKit works for this repository.
-- If `bundle` is not on `PATH` yet after install, reopen the terminal or use the RubyInstaller path directly.
-
-Install dependencies:
-
-```bash
-bundle install
-```
-
-Run site locally:
-
-```bash
-bundle exec jekyll serve
-```
-
-If the shell has not picked up `PATH` yet on Windows, this also works:
-
-```powershell
-& "C:\Ruby31-x64\bin\bundle.bat" install
-& "C:\Ruby31-x64\bin\jekyll.bat" serve
-```
-
-Open: `http://localhost:4000`
-
-## CMS (Decap)
-
-Open CMS at:
-- `https://fauzanalfi.github.io/admin/`
-
-Current collections:
-- `posts` (folder: `_posts`, includes SEO, tags, featured image, publish toggle, featured + manual sort order)
-- `drafts` (folder: `_drafts`, for pre-publish writing workflow)
-- `pages` (folder: `_pages`, includes SEO + publish toggle)
-- `research_projects` (folder: `_research_projects`, for the project index and case-study pages, with featured + manual sort order)
-- `site_settings`:
-   - `Blog & SEO Settings` (file: `_config.yml`)
-   - `Navigation` (file: `_data/navigation.yml`)
-- `structured_data`:
-   - `about.yml`, `research.yml`, `teaching.yml`, `cv.yml`, `lab_members.yml`, `publications.yml`
-
-### WordPress-like CMS workflow (safe for Jekyll)
-
-- Manage global identity and blog title from:
-   - `Site Settings` → `Blog & SEO Settings`
-- Manage menu structure from:
-   - `Site Settings` → `Navigation`
-- Write first in `Drafts`, then move/publish to `Posts` when ready.
-- Use `publish_mode: editorial_workflow` for review-before-publish flow.
-- Use post/page `Published` toggle for controlled visibility.
-
-### Navigation and Home setup
-
-- Main menu order can be managed visually in Decap CMS:
-   - `Site Settings` → `Navigation`
-   - Reorder items with drag-and-drop
-- Blog post listing is available at:
-   - `/blog/`
-- Home page is managed as a normal page file:
-   - `_pages/home.md` with permalink `/`
-   - Editable from Decap CMS in `Pages`
-- Home and research cards can be curated from CMS with:
-   - `featured` toggle
-   - `sort_order` manual integer field (lower number appears first)
-- Research landing page is available at:
-   - `/research/`
-- Research project detail pages are generated from:
-   - `_research_projects/`
-
-## OAuth setup for GitHub backend
-
-Decap with `backend: github` needs an OAuth proxy service.
-
-### Quick setup (Render, Docker)
-
-1. Create a new Render Web Service from:
-   - `https://github.com/vencax/netlify-cms-github-oauth-provider`
-2. Use Runtime: `Docker`.
-3. Set env vars:
-
-```text
-ORIGINS=fauzanalfi.github.io
-OAUTH_CLIENT_ID=<your GitHub client id>
-OAUTH_CLIENT_SECRET=<your GitHub client secret>
-GIT_HOSTNAME=https://github.com
-NODE_ENV=production
-```
-
-4. Create GitHub OAuth App callback URL:
-   - `https://YOUR-RENDER-SERVICE.onrender.com/callback`
-5. Update `admin/config.yml`:
-
-```yaml
-backend:
-  name: github
-  repo: fauzanalfi/fauzanalfi.github.io
-  branch: main
-  base_url: https://YOUR-RENDER-SERVICE.onrender.com
-  auth_endpoint: auth
-```
-
-6. Commit and push.
-
-### Alternative setup (Railway)
-
-Use the same provider repo and env vars.
-
-Set callback URL to:
-- `https://YOUR-RAILWAY-DOMAIN/callback`
-
-Then update `admin/config.yml` with:
-- `base_url: https://YOUR-RAILWAY-DOMAIN`
-
-## Notes
-
-- If GitHub Pages build fails, first check `_config.yml` for YAML/merge conflict markers.
-- On Windows, `tzinfo-data` is included in the Gemfile so Jekyll can resolve timezone data locally.
-- Ensure local override folders like `_layouts`, `_includes`, and `assets/css` do not contain stale legacy theme files that conflict with the redesign.
+See the [Chronicle documentation](https://github.com/vanvanhasnophi/chronicle) for the full content model, plugins, and update workflow.

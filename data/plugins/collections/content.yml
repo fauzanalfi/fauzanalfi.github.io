@@ -1,0 +1,14 @@
+collections:
+  - name: Research
+    slug: research
+    primary: true
+    description: Research and applied projects around BIM, XR, and computational design.
+    nodes:
+      - type: post
+        id: f18n-lab
+      - type: post
+        id: virtual-reality-design-review
+      - type: post
+        id: urban-forest-digital-twin
+      - type: post
+        id: immersive-heritage-experience

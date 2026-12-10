@@ -1,0 +1,15 @@
+profiles:
+  site:
+    kind: person
+    name: Fauzan Alfi
+    avatar: ""
+    bio: BIM Engineer. XR Designer. Writing on spatial workflows, immersive design review, and research that needs to travel into practice.
+    loc: Bandung, Indonesia
+    link: https://fauzanalfi.github.io
+    accounts:
+      - label: GitHub
+        href: https://github.com/fauzanalfi
+      - label: LinkedIn
+        href: https://www.linkedin.com/in/fauzanalfi/
+      - label: Email
+        href: mailto:hi@fauzan.id
