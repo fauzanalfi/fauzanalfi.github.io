@@ -187,6 +187,8 @@ jobs:
             --dataDir "${DATA_DIR:-data}" \
             --codeDir packages/template-astro \
             --targetDir dist
+          # Persist custom domain across Actions publishes (GitHub Pages CNAME).
+          printf 'fauzan.ai.id\n' > dist/CNAME
           # GitHub Pages 自定义响应头（缓存策略：HTML 短 TTL / 指纹资源 immutable）
           cp _headers dist/_headers
 
