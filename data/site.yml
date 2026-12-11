@@ -6,9 +6,16 @@ homepage:
   siteName: Fauzan Alfi
   siteDescription: Writing on BIM, XR design, and the workflows that connect physical infrastructure to spatial computing.
   icpNumber: ""
-  homepageMode: cards
+  homepageMode: split
   cardFlowMaxWidth: 1200
-  cardColumns: []
+  cardColumns:
+    - width: 300
+      cards:
+        - type: intro
+        - type: recent
+        - type: author
+        - type: taxonomy
+        - type: activity
   recentUpdates:
     aggregateDays: 7
     staleDays: 30
@@ -20,17 +27,20 @@ homepage:
         newTab: true
       - label: Email
         target: external
-        value: mailto:hi@fauzan.id
+        value: mailto:fauzan.alfi@gmail.com
         newTab: false
       - label: About
         target: page
         value: about
+        newTab: true
       - label: Now
         target: page
         value: now
+        newTab: true
       - label: Work
         target: page
         value: work
+        newTab: true
   singleColumnHomepage: true
   cardVisibility:
     author: true
@@ -38,7 +48,7 @@ homepage:
     activity: true
 appearance:
   theme: follow
-  accent: "#0f766e"
+  accent: "#0f4475"
   font: sans
   locale: en
   defaultPerformanceMode: auto
