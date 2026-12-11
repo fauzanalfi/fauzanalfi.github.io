@@ -71,10 +71,24 @@ export function serializeFrontmatter(meta: PostFrontmatter, content: string): st
     if (typeof v === 'object') {
       return `${k}: ${JSON.stringify(v)}`
     }
-    return `${k}: ${String(v)}`
+    return `${k}: ${yamlScalar(String(v))}`
   }).join('\n')
 
   return `---\n${yaml}\n---\n\n${content}`
+}
+
+/** Quote a scalar when a plain YAML value would be parsed as something else. */
+function yamlScalar(value: string): string {
+  if (
+    value === '' ||
+    /[:#\[\]{},&*!|>'"%@`]/.test(value) ||
+    /^\s|\s$/.test(value) ||
+    /^[-?]/.test(value) ||
+    /^(?:true|false|null|yes|no|on|off|~)$/i.test(value)
+  ) {
+    return JSON.stringify(value)
+  }
+  return value
 }
 
 // ── Minimal YAML parser (handles the subset we need) ────────────────
@@ -102,8 +116,10 @@ function parseSimpleYaml(yaml: string): PostFrontmatter {
       value = rawValue.slice(1, -1).split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean)
     }
     // Quoted string
-    else if ((rawValue.startsWith('"') && rawValue.endsWith('"')) ||
-              (rawValue.startsWith("'") && rawValue.endsWith("'"))) {
+    else if (rawValue.startsWith('"') && rawValue.endsWith('"')) {
+      try { value = JSON.parse(rawValue) } catch { value = rawValue.slice(1, -1) }
+    }
+    else if (rawValue.startsWith("'") && rawValue.endsWith("'")) {
       value = rawValue.slice(1, -1)
     }
     // Comma-separated tags (primary format)

@@ -1,5 +1,5 @@
 ---
-title: Penjara Indeksasi, Jebakan Regulasi, dan Retraksi Sepihak: Mengapa Dosen Indonesia Harus Berani Mendukung Jurnal Lokal
+title: "Penjara Indeksasi, Jebakan Regulasi, dan Retraksi Sepihak: Mengapa Dosen Indonesia Harus Berani Mendukung Jurnal Lokal"
 date: 2026-12-11T12:31:23.404Z
 updatedAt: 2026-12-11T12:31:23.404Z
 tags: dosen, pendidikan-tinggi
